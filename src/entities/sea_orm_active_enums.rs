@@ -13,8 +13,8 @@ use serde::{Deserialize, Serialize};
     DeriveActiveEnum,
     Serialize,
     Deserialize,
-    Hash,
     TryFromField,
+    Hash,
 )]
 #[sea_orm(rs_type = "Enum", db_type = "Enum", enum_name = "Roles")]
 pub enum Roles {

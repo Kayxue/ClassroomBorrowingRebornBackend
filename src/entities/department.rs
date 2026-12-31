@@ -3,6 +3,7 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
+#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "department")]
 pub struct Model {
@@ -14,18 +15,8 @@ pub struct Model {
     pub description: String,
     #[sea_orm(column_type = "Text")]
     pub location: String,
-}
-
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {
-    #[sea_orm(has_many = "super::user::Entity")]
-    User,
-}
-
-impl Related<super::user::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::User.def()
-    }
+    #[sea_orm(has_many)]
+    pub users: HasMany<super::user::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

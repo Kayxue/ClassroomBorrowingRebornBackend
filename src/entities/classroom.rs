@@ -3,6 +3,7 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
+#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "classroom")]
 pub struct Model {
@@ -15,22 +16,12 @@ pub struct Model {
     #[sea_orm(column_type = "Text")]
     pub description: String,
     #[sea_orm(column_name = "addedTime")]
-    pub added_time: DateTime,
+    pub added_time: TimeDateTimeWithTimeZone,
     #[sea_orm(column_name = "updatedTime")]
-    pub updated_time: DateTime,
+    pub updated_time: TimeDateTimeWithTimeZone,
     pub pictures: Option<Vec<Vec<u8>>>,
-}
-
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {
-    #[sea_orm(has_many = "super::borrowing::Entity")]
-    Borrowing,
-}
-
-impl Related<super::borrowing::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::Borrowing.def()
-    }
+    #[sea_orm(has_many)]
+    pub borrowings: HasMany<super::borrowing::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

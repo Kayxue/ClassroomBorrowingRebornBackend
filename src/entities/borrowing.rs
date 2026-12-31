@@ -3,6 +3,7 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
+#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "borrowing")]
 pub struct Model {
@@ -11,45 +12,29 @@ pub struct Model {
     #[sea_orm(column_name = "userId")]
     pub user_id: String,
     #[sea_orm(column_name = "startTime")]
-    pub start_time: Date,
+    pub start_time: TimeDate,
     #[sea_orm(column_name = "endTime")]
-    pub end_time: Option<Date>,
+    pub end_time: Option<TimeDate>,
     pub from: i32,
     pub to: i32,
     #[sea_orm(column_name = "classroomId")]
     pub classroom_id: String,
-}
-
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {
     #[sea_orm(
-        belongs_to = "super::classroom::Entity",
-        from = "Column::ClassroomId",
-        to = "super::classroom::Column::Id",
+        belongs_to,
+        from = "classroom_id",
+        to = "id",
         on_update = "NoAction",
         on_delete = "Cascade"
     )]
-    Classroom,
+    pub classroom: BelongsTo<super::classroom::Entity>,
     #[sea_orm(
-        belongs_to = "super::user::Entity",
-        from = "Column::UserId",
-        to = "super::user::Column::Id",
+        belongs_to,
+        from = "user_id",
+        to = "id",
         on_update = "NoAction",
         on_delete = "Cascade"
     )]
-    User,
-}
-
-impl Related<super::classroom::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::Classroom.def()
-    }
-}
-
-impl Related<super::user::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::User.def()
-    }
+    pub user: BelongsTo<super::user::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}
